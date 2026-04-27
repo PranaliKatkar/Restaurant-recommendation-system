@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}About – ForkAI{% endblock %}
+{% block nav_about %}active{% endblock %}
+
+{% block extra_style %}
+.tech-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px; margin-top: 24px;
+}
+.tech-item {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 18px; text-align: center;
+  transition: border-color .25s;
+}
+.tech-item:hover { border-color: var(--orange); }
+.tech-item .icon { font-size: 2rem; margin-bottom: 8px; }
+.tech-item .name { font-weight: 600; font-size: 0.88rem; }
+.tech-item .role { color: var(--muted); font-size: 0.73rem; margin-top: 4px; }
+
+.flow-steps { display: flex; flex-direction: column; gap: 0; }
+.flow-step {
+  display: flex; gap: 20px; padding: 20px 0;
+  border-left: 2px solid var(--border);
+  padding-left: 28px; position: relative;
+  margin-left: 20px;
+}
+.flow-step::before {
+  content: attr(data-n);
+  position: absolute; left: -16px; top: 20px;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--orange); color: #fff;
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.85rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.flow-step h4 { font-family: 'Syne', sans-serif; font-weight: 700; margin-bottom: 4px; }
+.flow-step p { color: var(--muted); font-size: 0.85rem; }
+{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="eyebrow">ℹ️ About This Project</div>
+  <h1>Restaurant <span class="accent">Recommendation</span> System</h1>
+  <p>A Data Science project built as part of the Swayam / Smart Internz curriculum.</p>
+</div>
+
+<div class="container" style="margin-top:40px">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;flex-wrap:wrap">
+
+    <!-- Left -->
+    <div>
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-header"><span>🎯</span><h2>Project Objective</h2></div>
+        <div class="card-body" style="color:var(--muted);line-height:1.8;font-size:0.9rem">
+          <p>This system helps users discover restaurants that match their dining preferences using <strong style="color:var(--text)">Content-Based Filtering</strong>. It analyzes restaurant features like cuisine type, location, and service style to compute similarity scores.</p>
+          <br/>
+          <p>The system covers 3 use-cases: Restaurant Visitors, Restaurant Owners, and Food Delivery Platforms.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span>🔬</span><h2>Algorithm Used</h2></div>
+        <div class="card-body">
+          <div style="background:var(--surface2);border-radius:10px;padding:16px;font-family:monospace;font-size:0.8rem;color:var(--orange2);margin-bottom:16px">
+            TF-IDF → TF-IDF Matrix → Cosine Similarity → Top-N Results
+          </div>
+          <div style="color:var(--muted);font-size:0.85rem;line-height:1.7">
+            <p><strong style="color:var(--text)">TF-IDF</strong> converts text features into numerical vectors. <strong style="color:var(--text)">Cosine Similarity</strong> measures the angle between vectors — the smaller the angle, the more similar the restaurants.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Tech Stack -->
+    <div>
+      <div class="card">
+        <div class="card-header"><span>🛠</span><h2>Tech Stack</h2></div>
+        <div class="card-body">
+          <div class="tech-grid">
+            <div class="tech-item"><div class="icon">🐍</div><div class="name">Python</div><div class="role">Core Language</div></div>
+            <div class="tech-item"><div class="icon">🌶</div><div class="name">Flask</div><div class="role">Web Framework</div></div>
+            <div class="tech-item"><div class="icon">🔢</div><div class="name">NumPy</div><div class="role">Numerics</div></div>
+            <div class="tech-item"><div class="icon">🐼</div><div class="name">Pandas</div><div class="role">Data Handling</div></div>
+            <div class="tech-item"><div class="icon">🤖</div><div class="name">Scikit-learn</div><div class="role">ML / TF-IDF</div></div>
+            <div class="tech-item"><div class="icon">📊</div><div class="name">Matplotlib</div><div class="role">Visualisation</div></div>
+            <div class="tech-item"><div class="icon">🎨</div><div class="name">Seaborn</div><div class="role">Visualisation</div></div>
+            <div class="tech-item"><div class="icon">💾</div><div class="name">Pickle</div><div class="role">Model Save</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Project Flow -->
+  <hr class="divider" style="margin-top:48px"/>
+  <h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;margin-bottom:28px">Project Flow</h2>
+  <div class="flow-steps">
+    <div class="flow-step" data-n="1">
+      <div><h4>Data Collection</h4><p>Collected the Zomato Bangalore dataset containing restaurant names, cuisines, ratings, votes, cost, and location.</p></div>
+    </div>
+    <div class="flow-step" data-n="2">
+      <div><h4>Data Pre-processing</h4><p>Cleaned null values, standardized columns, and created a combined text feature from cuisine + type + location.</p></div>
+    </div>
+    <div class="flow-step" data-n="3">
+      <div><h4>TF-IDF Vectorization</h4><p>Applied TfidfVectorizer to convert the combined text features into a numerical matrix for similarity computation.</p></div>
+    </div>
+    <div class="flow-step" data-n="4">
+      <div><h4>Cosine Similarity</h4><p>Computed pairwise cosine similarity between all restaurants to build a similarity matrix.</p></div>
+    </div>
+    <div class="flow-step" data-n="5">
+      <div><h4>Model Saving</h4><p>Saved the DataFrame, cosine similarity matrix, and index mapping as a Pickle (.pkl) file for fast loading.</p></div>
+    </div>
+    <div class="flow-step" data-n="6" style="border-left:2px solid transparent">
+      <div><h4>Flask Web App</h4><p>Built a full multi-page web application with Home, Recommendations, Explore, and Insights pages using Flask + HTML/CSS.</p></div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

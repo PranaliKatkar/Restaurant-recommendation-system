@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Explore Restaurants – ForkAI{% endblock %}
+{% block nav_exp %}active{% endblock %}
+
+{% block extra_style %}
+.filters {
+  display: flex; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 28px; align-items: center;
+}
+.filter-btn {
+  padding: 7px 16px; border-radius: 20px;
+  border: 1px solid var(--border);
+  background: transparent; color: var(--muted);
+  font-family: 'Inter', sans-serif; font-size: 0.82rem;
+  cursor: pointer; transition: all .2s;
+}
+.filter-btn:hover, .filter-btn.active {
+  border-color: var(--orange); color: var(--orange);
+  background: rgba(255,107,43,0.08);
+}
+.search-bar {
+  position: relative; margin-bottom: 24px;
+}
+.search-bar input {
+  padding-left: 42px;
+}
+.search-bar .icon {
+  position: absolute; left: 14px; top: 50%;
+  transform: translateY(-50%); color: var(--muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+.r-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px;
+  transition: border-color .25s, transform .25s;
+  cursor: pointer;
+}
+.r-card:hover { border-color: rgba(255,107,43,0.35); transform: translateY(-3px); }
+.r-card .top-row {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 10px;
+}
+.r-card h3 {
+  font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.97rem;
+  flex: 1; padding-right: 8px;
+}
+.rating-badge {
+  background: rgba(232,185,106,0.15); color: var(--gold);
+  border: 1px solid rgba(232,185,106,0.25);
+  border-radius: 8px; padding: 4px 10px;
+  font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+}
+.r-card .cuisine { color: var(--muted); font-size: 0.78rem; margin-bottom: 14px; }
+.r-card .row {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.78rem; color: var(--muted);
+}
+.r-card .cost { color: var(--orange2); font-weight: 600; }
+.no-results {
+  grid-column: 1/-1; text-align: center;
+  padding: 60px 20px; color: var(--muted);
+}
+
+.stats-row {
+  display: grid; grid-template-columns: repeat(4,1fr); gap: 16px;
+  margin-bottom: 36px;
+}
+@media(max-width:600px){ .stats-row{ grid-template-columns: repeat(2,1fr); } }
+{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="eyebrow">🗂 Full Directory</div>
+  <h1>Explore <span class="accent">All Restaurants</span></h1>
+  <p>Browse our complete database of {{ total }} restaurants across Bangalore.</p>
+</div>
+
+<div class="container" style="margin-top:32px">
+
+  <!-- Top Stats -->
+  <div class="stats-row">
+    <div class="stat-box">
+      <div class="label">Total</div>
+      <div class="value">{{ total }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">Avg Rating</div>
+      <div class="value" style="color:var(--gold)">{{ avg_rating }}⭐</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">Locations</div>
+      <div class="value">{{ num_locations }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">Avg Cost (2)</div>
+      <div class="value" style="color:var(--orange2)">₹{{ avg_cost }}</div>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-bar">
+    <span class="icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Search by name, cuisine, or location..." oninput="filterCards()"/>
+  </div>
+
+  <!-- Location Filters -->
+  <div class="filters">
+    <span style="color:var(--muted);font-size:0.78rem;font-weight:600">Location:</span>
+    <button class="filter-btn active" onclick="setFilter(this,'')">All</button>
+    {% for loc in locations %}
+    <button class="filter-btn" onclick="setFilter(this,'{{ loc }}')">{{ loc }}</button>
+    {% endfor %}
+  </div>
+
+  <!-- Grid -->
+  <div class="grid" id="restaurantGrid">
+    {% for r in restaurants %}
+    <div class="r-card"
+         data-name="{{ r.name|lower }}"
+         data-cuisine="{{ r.cuisines|lower }}"
+         data-location="{{ r.location|lower }}"
+         onclick="window.location='/recommend'">
+      <div class="top-row">
+        <h3>{{ r.name }}</h3>
+        <span class="rating-badge">⭐ {{ r.rate }}</span>
+      </div>
+      <div class="cuisine">{{ r.cuisines }}</div>
+      <div class="row">
+        <span>📍 {{ r.location }}</span>
+        <span class="cost">₹{{ r['approx_cost(for two people)'] }}</span>
+      </div>
+      <div style="margin-top:10px">
+        <span class="pill pill-orange" style="font-size:0.68rem">{{ r.rest_type }}</span>
+      </div>
+    </div>
+    {% endfor %}
+    <div class="no-results" id="noResults" style="display:none">
+      <div style="font-size:2.5rem;margin-bottom:12px">🍽️</div>
+      <p>No restaurants match your search.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let activeLocation = '';
+
+function filterCards() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const cards = document.querySelectorAll('.r-card');
+  let visible = 0;
+  cards.forEach(c => {
+    const matchQ = !q || c.dataset.name.includes(q) || c.dataset.cuisine.includes(q) || c.dataset.location.includes(q);
+    const matchL = !activeLocation || c.dataset.location.includes(activeLocation.toLowerCase());
+    c.style.display = (matchQ && matchL) ? '' : 'none';
+    if (matchQ && matchL) visible++;
+  });
+  document.getElementById('noResults').style.display = visible === 0 ? '' : 'none';
+}
+
+function setFilter(btn, loc) {
+  activeLocation = loc;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filterCards();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}ForkAI{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0C0A09;
+      --surface:   #161311;
+      --surface2:  #1E1A17;
+      --border:    #2E2520;
+      --orange:    #FF6B2B;
+      --orange2:   #FF9A5C;
+      --gold:      #E8B96A;
+      --text:      #F5EDE6;
+      --muted:     #8A7060;
+      --subtle:    #3A2E28;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(12,10,9,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 40px;
+      display: flex; align-items: center; height: 64px;
+      gap: 32px;
+    }
+    .nav-brand {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 1.3rem;
+      color: var(--text);
+      text-decoration: none;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .nav-brand .dot { color: var(--orange); }
+    .nav-links { display: flex; gap: 4px; margin-left: auto; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none;
+      padding: 7px 16px; border-radius: 8px;
+      font-size: 0.875rem; font-weight: 500;
+      transition: all .2s;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--text); background: var(--surface2);
+    }
+    .nav-links a.active { color: var(--orange); }
+
+    /* ── HERO GRADIENT ── */
+    .page-hero {
+      background: radial-gradient(ellipse 80% 60% at 50% -10%,
+        rgba(255,107,43,0.15) 0%, transparent 70%);
+      padding: 60px 40px 40px;
+      text-align: center;
+    }
+    .page-hero .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,107,43,0.1);
+      border: 1px solid rgba(255,107,43,0.25);
+      color: var(--orange2);
+      padding: 5px 14px; border-radius: 20px;
+      font-size: 0.78rem; font-weight: 600;
+      letter-spacing: 1px; text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .page-hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800; line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    .page-hero h1 .accent { color: var(--orange); }
+    .page-hero p {
+      color: var(--muted); font-size: 1rem;
+      max-width: 500px; margin: 0 auto;
+    }
+
+    /* ── CONTAINER ── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px 80px; }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .card-header h2 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700; font-size: 1rem;
+      color: var(--text);
+    }
+    .card-body { padding: 24px; }
+
+    /* ── PILL ── */
+    .pill {
+      display: inline-flex; align-items: center;
+      padding: 3px 10px; border-radius: 20px;
+      font-size: 0.72rem; font-weight: 600;
+    }
+    .pill-orange { background: rgba(255,107,43,0.15); color: var(--orange2); }
+    .pill-gold   { background: rgba(232,185,106,0.12); color: var(--gold); }
+    .pill-green  { background: rgba(80,200,120,0.12); color: #6ee09d; }
+
+    /* ── STAT BOX ── */
+    .stat-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .stat-box .label {
+      color: var(--muted); font-size: 0.7rem;
+      text-transform: uppercase; letter-spacing: 0.8px;
+      margin-bottom: 6px;
+    }
+    .stat-box .value {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.15rem; font-weight: 700;
+    }
+
+    /* ── FORM ELEMENTS ── */
+    select, input[type="text"] {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      padding: 12px 16px;
+      outline: none;
+      width: 100%;
+      transition: border-color .2s;
+      appearance: none;
+    }
+    select:focus, input:focus { border-color: var(--orange); }
+    select option { background: #1E1A17; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 24px; border-radius: 10px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; border: none;
+      transition: all .2s; text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--orange); color: #fff;
+    }
+    .btn-primary:hover { background: #e55a1e; transform: translateY(-1px); }
+    .btn-ghost {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-ghost:hover { border-color: var(--orange); color: var(--orange); }
+
+    /* ── DIVIDER ── */
+    .divider {
+      border: none; border-top: 1px solid var(--border);
+      margin: 32px 0;
+    }
+
+    /* ── RATING STARS ── */
+    .stars { color: var(--gold); letter-spacing: 2px; font-size: 0.85rem; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 40px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    footer span { color: var(--orange); }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    {% block extra_style %}{% endblock %}
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="/">🍴 Fork<span class="dot">AI</span></a>
+  <div class="nav-links">
+    <a href="/" class="{% block nav_home %}{% endblock %}">Home</a>
+    <a href="/recommend" class="{% block nav_rec %}{% endblock %}">Recommend</a>
+    <a href="/explore" class="{% block nav_exp %}{% endblock %}">Explore</a>
+    <a href="/visualize" class="{% block nav_viz %}{% endblock %}">Insights</a>
+    <a href="/about" class="{% block nav_about %}{% endblock %}">About</a>
+  </div>
+</nav>
+
+{% block content %}{% endblock %}
+
+<footer>
+</footer>
+
+{% block extra_script %}{% endblock %}
+</body>
+</html>
